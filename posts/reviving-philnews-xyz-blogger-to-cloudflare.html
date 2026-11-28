@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LBQL9HBJNL"></script>
+
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+    gtag('config', 'G-LBQL9HBJNL');
+  </script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>I Moved PhilNews.xyz From Blogger to Cloudflare | Ed Umbao</title>
+
+  <meta
+    name="description"
+    content="I moved PhilNews.xyz off Blogger to a static Astro site on Cloudflare Workers, kept the old .html URLs, and started publishing again after a long gap."
+  >
+
+  <link
+    rel="canonical"
+    href="https://edumbao.com/posts/reviving-philnews-xyz-blogger-to-cloudflare.html"
+  >
+
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+
+  <meta
+    property="og:title"
+    content="I Moved PhilNews.xyz From Blogger to Cloudflare"
+  >
+
+  <meta
+    property="og:description"
+    content="I moved PhilNews.xyz off Blogger to a static Astro site on Cloudflare Workers, kept the old .html URLs, and started publishing again after a long gap."
+  >
+
+  <meta
+    property="og:url"
+    content="https://edumbao.com/posts/reviving-philnews-xyz-blogger-to-cloudflare.html"
+  >
+
+  <meta
+    property="og:image"
+    content="https://edumbao.com/images/reviving-philnews-xyz-blogger-to-cloudflare.webp"
+  >
+
+  <meta
+    property="og:image:alt"
+    content="Simple diagram of the PhilNews move: a Blogger export becomes Markdown, a static Astro site, and a Cloudflare Worker, with images on img.philnews.xyz."
+  >
+
+  <meta
+    property="og:site_name"
+    content="Ed Umbao"
+  >
+
+
+  <!-- Twitter / X -->
+  <meta
+    name="twitter:card"
+    content="summary_large_image"
+  >
+
+  <meta
+    name="twitter:title"
+    content="I Moved PhilNews.xyz From Blogger to Cloudflare"
+  >
+
+  <meta
+    name="twitter:description"
+    content="I moved PhilNews.xyz off Blogger to a static Astro site on Cloudflare Workers, kept the old .html URLs, and started publishing again after a long gap."
+  >
+
+  <meta
+    name="twitter:image"
+    content="https://edumbao.com/images/reviving-philnews-xyz-blogger-to-cloudflare.webp"
+  >
+
+  <meta
+    name="twitter:image:alt"
+    content="Simple diagram of the PhilNews move: a Blogger export becomes Markdown, a static Astro site, and a Cloudflare Worker, with images on img.philnews.xyz."
+  >
+
+
+  <!-- Apply theme before page paint -->
+  <script>
+    (function () {
+      let savedTheme = null;
+
+      try {
+        savedTheme = localStorage.getItem('edumbao-theme');
+      } catch (error) {
+        savedTheme = null;
+      }
+
+      const preferredTheme =
+        window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark';
+
+      const theme =
+        savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : preferredTheme;
+
+      document.documentElement.setAttribute(
+        'data-theme',
+        theme
+      );
+    })();
+  </script>
+
+
+  <link
+    rel="stylesheet"
+    href="/assets/css/site.css"
+  >
+
+  <style>
+    .article-offer,
+    .article-tldr,
+    .article-answer {
+      margin: 48px 0 8px;
+      padding: 8px 28px 4px;
+      border: 1px solid var(--line-soft);
+      border-radius: 4px;
+      background: var(--bg-soft);
+    }
+
+    .article-tldr,
+    .article-answer {
+      margin: 0 0 32px;
+    }
+
+    .article-offer h2,
+    .article-tldr h2,
+    .article-answer h2 {
+      margin-top: 28px;
+    }
+  </style>
+
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "I Revived PhilNews.xyz by Moving It From Blogger to Cloudflare",
+  "description": "I moved PhilNews.xyz off Blogger to a static Astro site on Cloudflare Workers, kept the old .html URLs, and started publishing again after a long gap.",
+  "image": "https://edumbao.com/images/reviving-philnews-xyz-blogger-to-cloudflare.webp",
+  "datePublished": "2026-11-28",
+  "author": {
+    "@type": "Person",
+    "name": "Ed Umbao",
+    "jobTitle": "Head of Content and SEO Strategist",
+    "url": "https://edumbao.com/",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Outscraper",
+      "url": "https://outscraper.com/"
+    }
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Ed Umbao",
+    "url": "https://edumbao.com/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://edumbao.com/posts/reviving-philnews-xyz-blogger-to-cloudflare.html"
+  },
+  "url": "https://edumbao.com/posts/reviving-philnews-xyz-blogger-to-cloudflare.html"
+}
+  </script>
+
+</head>
+
+
+<body>
+
+  <header class="site-header">
+
+    <div class="container site-nav">
+
+      <a
+        href="/"
+        class="site-brand"
+        aria-label="Ed Umbao homepage"
+      >
+
+        <span class="brand-logo-wrap" aria-hidden="true">
+
+  <img
+    src="/images/ed-umbao-logo-on-light-mode.png"
+    alt=""
+    class="brand-logo brand-logo-on-light"
+  >
+
+  <img
+    src="/images/ed-umbao-logo-on-dark-mode.png"
+    alt=""
+    class="brand-logo brand-logo-on-dark"
+  >
+
+</span>
+
+        <span class="brand-name">
+          Ed Umbao
+        </span>
+
+      </a>
+
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-controls="site-menu"
+        aria-expanded="false"
+      >
+
+        <span></span>
+        <span></span>
+        <span></span>
+
+      </button>
+
+
+      <nav
+        class="site-menu"
+        id="site-menu"
+        aria-label="Main navigation"
+      >
+
+        <a href="/lab/">
+          Lab
+        </a>
+
+        <a href="/work/">
+          Work
+        </a>
+
+        <a
+          href="/writing/"
+          class="is-active"
+          aria-current="page"
+        >
+          Writing
+        </a>
+
+        <a href="/#about">
+          About
+        </a>
+
+        <a
+          href="https://github.com/edumbao"
+          target="_blank"
+          rel="noopener"
+          class="nav-external"
+        >
+          GitHub ↗
+        </a>
+
+        <a
+          href="#"
+          id="theme-toggle"
+          class="theme-link"
+          aria-label="Switch color theme"
+        >
+          Theme
+        </a>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+
+  <main class="article-page">
+
+    <div class="container article-shell">
+
+      <article class="article-content">
+
+        <h1 class="article-title">
+          I Revived PhilNews.xyz by Moving It From Blogger to Cloudflare
+        </h1>
+
+        <p class="article-date">
+          Published on November 28, 2026
+        </p>
+
+        <figure class="article-featured-image">
+          <img
+            src="/images/reviving-philnews-xyz-blogger-to-cloudflare.webp"
+            alt="Simple diagram of the PhilNews move: a Blogger export becomes Markdown, a static Astro site, and a Cloudflare Worker, with images on img.philnews.xyz."
+            width="2752"
+            height="1536"
+          >
+          <figcaption>
+            How I revived PhilNews.xyz by moving it off Blogger onto a
+            static Astro site on Cloudflare Workers, kept the original
+            .html URLs, and started publishing again.
+          </figcaption>
+        </figure>
+
+        <aside class="article-tldr">
+          <h2>
+            TL;DR
+          </h2>
+
+          <p>
+            I moved
+            <a href="https://www.philnews.xyz/">PhilNews.xyz</a>
+            off Blogger and onto a static Astro site hosted on Cloudflare
+            Workers. I kept the original
+            <code>/YYYY/MM/slug.html</code> and
+            <code>/p/slug.html</code> URLs, put images on
+            <code>img.philnews.xyz</code>, and started publishing again
+            on 27 November 2026.
+          </p>
+        </aside>
+
+        <aside class="article-answer">
+          <h2>
+            The short answer
+          </h2>
+
+          <p>
+            PhilNews is a Philippine news and guides site I had been
+            running on Blogger. In August 2026 I
+            <a href="/posts/how-to-transfer-xyz-domain-namecheap-cloudflare.html">transferred the .xyz domain from Namecheap to Cloudflare</a>
+            and left the blog on Blogger. In November I migrated the
+            content itself: a Google Takeout export became Markdown, a
+            static Astro build, and a Cloudflare Worker with static
+            assets.
+          </p>
+
+          <p>
+            The live site is at
+            <a href="https://www.philnews.xyz/">https://www.philnews.xyz/</a>,
+            and the canonical host is still <code>www</code>. I wanted to
+            keep the old URLs, clean up thin pages, and ship a static
+            site on a host I control. The move also let me write new
+            guides again, starting with a 2026 FinTech piece on where to
+            park a 13th month pay.
+          </p>
+        </aside>
+
+        <h2>
+          How I moved PhilNews off Blogger
+        </h2>
+
+        <p>
+          I am a technical writer who builds software hands-on. I treated
+          the migration like a content operations job: a written brief,
+          small review-only pull requests, and no deploy until I had
+          checked the URLs. I
+          <a href="/posts/running-a-bot-team-like-content-operations.html">run a small AI agent team the same way</a>.
+          I write the brief. They do one assigned job. I review the
+          result. Nothing is merged or published without my yes.
+        </p>
+
+        <p>
+          The work followed a fixed order.
+        </p>
+
+        <p>
+          <strong>1. Export the blog, then import only what should stay live.</strong>
+          I used a Google Takeout feed (the 2018 Blogger schema). Paths
+          came from the export filename, not from an empty link field.
+          The importer kept only live posts and pages. On 22 November
+          2026 I committed 5,056 kept posts and pages as Markdown, after
+          stripping scripts and old ad markup.
+        </p>
+
+        <p>
+          <strong>2. Keep every public URL in the same shape.</strong>
+          Blogger URLs on this site look like
+          <code>/2026/11/where-to-park-your-13th-month-pay-in-the-philippines-2026-guide.html</code>
+          and <code>/p/about-us.html</code>. The Astro build writes those
+          exact files, with no trailing slash, and the new host has to
+          return 200 at each <code>.html</code> path.
+        </p>
+
+        <p>
+          <strong>3. Build the frames around the archive.</strong>
+          Layouts, category archives at
+          <code>/category/{slug}.html</code>, JSON-LD, a sitemap, and an
+          RSS feed at <code>/rss.xml</code> went in next. Old
+          <code>/search/label/...</code> URLs now 301 to the matching
+          category page, or to the category index when there is no
+          match. The old feed URL 301s to <code>/rss.xml</code>.
+        </p>
+
+        <p>
+          <strong>4. Decide what to keep in the index.</strong>
+          I did not put every thin label archive in the sitemap. I also
+          pruned older short posts that had no Search Console traffic,
+          no backlink, and no match on an evergreen list. On the live
+          site, sample pruned paths now return 410.
+        </p>
+
+        <p>
+          <strong>5. Move the images, then point the domain at the new host.</strong>
+          Post images are served from
+          <a href="https://img.philnews.xyz/2026/05/how-to-apply-for-nbi-clearance.webp">img.philnews.xyz</a>
+          on Cloudflare R2. The site itself is a Worker named
+          <code>philnews</code> with static assets, deployed with
+          Wrangler. I first deployed it on 22 November 2026, then
+          replaced the old Google Blogger DNS records so both
+          <code>philnews.xyz</code> and
+          <code>www.philnews.xyz</code> are served by Cloudflare.
+        </p>
+
+        <p>
+          <strong>6. Start publishing again.</strong>
+          The homepage meta description is now "News and guides from the
+          Philippines." On 6 November 2026 that field was still the
+          Blogger placeholder "YOUR DESCRIPTION HERE," and the newest
+          visible post was from 3 May 2026. On 27 November 2026 I
+          published
+          <a href="https://www.philnews.xyz/2026/11/where-to-park-your-13th-month-pay-in-the-philippines-2026-guide.html">Where to Park Your 13th Month Pay in the Philippines (2026 Guide)</a>.
+          As of 28 November 2026, the public sitemap lists 5,351 URLs.
+        </p>
+
+        <h2>
+          What broke, and how I fixed it
+        </h2>
+
+        <p>
+          The first host I considered was Cloudflare Pages. Pages
+          redirects <code>/file.html</code> to <code>/file</code> and
+          serves the HTML at the path without the extension. I could not
+          turn that off. If I had deployed PhilNews as a classic Pages
+          project, every old Blogger URL would have returned a 308.
+        </p>
+
+        <p>
+          The fix was to deploy Workers static assets with HTML handling
+          set to <code>none</code>. A path such as
+          <code>/p/about-us.html</code> now returns 200. The
+          extensionless path returns 404, so it is not a duplicate. I
+          check this with a small URL test before a deploy.
+          <code>wrangler pages dev</code> still shows the 308, because
+          that command uses the Pages asset server. Production uses
+          <code>wrangler dev</code> and <code>wrangler deploy</code>.
+        </p>
+
+        <p>
+          The second break was quieter. Blogger often wraps a photo in a
+          caption table. The first HTML cleanup treated those wrappers
+          as tables and dropped the image. On 26 November 2026 I merged
+          a fix that unwraps those caption tables, keeps the full-size
+          image, and places the caption under it. I re-ran the importer
+          and restored the missing images before the next deploy.
+        </p>
+
+        <p>
+          A third constraint was volume. A static redirect file cannot
+          hold one row for every old label. The Worker handles
+          <code>/search/label/*</code>, slugs the label the same way the
+          category pages do, and 301s to
+          <code>/category/{slug}.html</code>. On the live site,
+          <code>/search/label/FinTech</code> 301s to
+          <code>/category/fintech.html</code>, including the
+          <code>?m=1</code> variant.
+        </p>
+
+        <h2>
+          What I learned
+        </h2>
+
+        <p>
+          URL parity is the migration. If the new host cannot serve
+          <code>/slug.html</code> as <code>/slug.html</code>, the rest of
+          the work is decoration. I should have treated the host's
+          HTML-handling rules as a pass/fail check at the start.
+        </p>
+
+        <p>
+          Public copy has to match the system. A placeholder meta
+          description, a caption filter that drops photos, or a sitemap
+          packed with thin label archives will show up in search later.
+          I now want a written list of URLs that must return 200, 301,
+          or 410, and a script that fails if any of those change.
+        </p>
+
+        <p>
+          A data-first keep-or-drop rule is easier to defend than a gut
+          feeling about old posts. The same idea sits behind my note on
+          <a href="/posts/data-first-programmatic-seo-playbook.html">fixing "Crawled - currently not indexed" pages with unique data</a>.
+          For PhilNews, Search Console traffic, backlinks, and an
+          evergreen list decided what stayed in the index. Thin URLs
+          return 410.
+        </p>
+
+        <p>
+          The useful unit of work stayed a small pull request. The
+          scaffold, the layouts, the redirects, and the image fix each
+          landed on their own. That is close to what I learned
+          <a href="/posts/rebuilding-personal-portfolio-github-pages.html">rebuilding my personal portfolio on GitHub Pages</a>:
+          review and a careful redirect plan matter more than a new
+          theme.
+        </p>
+
+        <h2>
+          What's next
+        </h2>
+
+        <p>
+          PhilNews is live on Cloudflare, and I am writing for it
+          again. I will keep the <code>.html</code> URLs stable, review
+          each change before it goes out, and check public pages against
+          the expected status codes.
+        </p>
+
+        <aside class="article-offer">
+          <h2>
+            Visit PhilNews.xyz
+          </h2>
+
+          <p>
+            The site itself is at
+            <a href="https://www.philnews.xyz/">PhilNews.xyz</a>.
+            The earlier domain step is in
+            <a href="/posts/how-to-transfer-xyz-domain-namecheap-cloudflare.html">how I transferred the .xyz domain from Namecheap to Cloudflare</a>,
+            written while the site was still on Blogger.
+          </p>
+        </aside>
+
+        <h2>
+          Explore the rest of the project
+        </h2>
+
+        <p>
+          I am documenting these projects as I learn more about the
+          technical side of content work.
+        </p>
+
+        <p>
+          You can also browse my
+          <a href="/writing/">learning notes</a>,
+          <a href="/work/">professional work</a>, or the experiments in
+          <a href="/lab/">Ed's Lab</a>.
+        </p>
+
+        <h2>
+          FAQ
+        </h2>
+
+        <h3>
+          Is PhilNews still on Blogger?
+        </h3>
+
+        <p>
+          No. As of 28 November 2026 it is a static Astro build served
+          by a Cloudflare Worker. The response headers say
+          <code>server: cloudflare</code>.
+        </p>
+
+        <h3>
+          Did the post URLs change?
+        </h3>
+
+        <p>
+          No. Public posts and pages stay at
+          <code>/YYYY/MM/slug.html</code> and
+          <code>/p/slug.html</code>. A 2026 post and
+          <code>/p/about-us.html</code> both return 200.
+        </p>
+
+        <h3>
+          What happened to old Blogger label and feed URLs?
+        </h3>
+
+        <p>
+          <code>/search/label/FinTech</code> 301s to
+          <code>/category/fintech.html</code>. The old
+          <code>/feeds/posts/default</code> path 301s to
+          <code>/rss.xml</code>.
+        </p>
+
+        <h3>
+          Why Cloudflare Workers instead of Cloudflare Pages?
+        </h3>
+
+        <p>
+          Pages redirects <code>.html</code> URLs to the extensionless
+          path, and that behavior cannot be turned off. Workers static
+          assets can serve <code>/file.html</code> with status 200,
+          which is what the old URLs needed.
+        </p>
+
+        <h3>
+          When did publishing start again?
+        </h3>
+
+        <p>
+          A 6 November 2026 check still showed 3 May 2026 as the newest
+          post. The first new guide after the move went live on 27
+          November 2026: the 13th month pay article.
+        </p>
+
+      </article>
+
+    </div>
+
+  </main>
+
+
+  <footer class="footer">
+
+    <div class="container footer-inner">
+
+      <span>
+        © 2026 Ed Umbao
+      </span>
+
+      <span>
+        Writing · SEO · Technical learning · Small projects
+      </span>
+
+    </div>
+
+
+    <div class="container footer-social">
+
+      <span class="footer-social-label">
+        Elsewhere
+      </span>
+
+      <nav
+        class="footer-social-links"
+        aria-label="Elsewhere"
+      >
+
+        <a
+          href="https://www.linkedin.com/in/ed-umbao/"
+          target="_blank"
+          rel="noopener"
+        >
+          LinkedIn ↗
+        </a>
+
+        <a
+          href="https://x.com/edmundumbao"
+          target="_blank"
+          rel="noopener"
+        >
+          X ↗
+        </a>
+
+        <a
+          href="https://github.com/edumbao"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub ↗
+        </a>
+
+        <a
+          href="https://edumbao.substack.com"
+          target="_blank"
+          rel="noopener"
+        >
+          Substack ↗
+        </a>
+
+        <a
+          href="https://edumbao.medium.com/"
+          target="_blank"
+          rel="noopener"
+        >
+          Medium ↗
+        </a>
+
+      </nav>
+
+    </div>
+
+  </footer>
+
+
+  <script>
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      function () {
+
+        const menuButton =
+          document.querySelector('.menu-toggle');
+
+        const siteMenu =
+          document.querySelector('.site-menu');
+
+        const themeToggle =
+          document.getElementById('theme-toggle');
+
+
+        if (menuButton && siteMenu) {
+
+          menuButton.addEventListener(
+            'click',
+            function () {
+
+              const isOpen =
+                siteMenu.classList.toggle('nav-open');
+
+              menuButton.setAttribute(
+                'aria-expanded',
+                isOpen ? 'true' : 'false'
+              );
+
+            }
+          );
+
+
+          siteMenu
+            .querySelectorAll('a')
+            .forEach(
+              function (link) {
+
+                link.addEventListener(
+                  'click',
+                  function () {
+
+                    siteMenu.classList.remove('nav-open');
+
+                    menuButton.setAttribute(
+                      'aria-expanded',
+                      'false'
+                    );
+
+                  }
+                );
+
+              }
+            );
+
+        }
+
+
+        function currentTheme() {
+          return document.documentElement
+            .getAttribute('data-theme') === 'light'
+              ? 'light'
+              : 'dark';
+        }
+
+
+        function updateThemeLabel() {
+
+          if (!themeToggle) {
+            return;
+          }
+
+          const theme = currentTheme();
+
+          const nextTheme =
+            theme === 'dark'
+              ? 'Light'
+              : 'Dark';
+
+          themeToggle.textContent = nextTheme;
+
+          themeToggle.setAttribute(
+            'aria-label',
+            'Switch to ' +
+            nextTheme.toLowerCase() +
+            ' theme'
+          );
+
+        }
+
+
+        updateThemeLabel();
+
+
+        if (themeToggle) {
+
+          themeToggle.addEventListener(
+            'click',
+            function (event) {
+
+              event.preventDefault();
+
+              const nextTheme =
+                currentTheme() === 'dark'
+                  ? 'light'
+                  : 'dark';
+
+              document.documentElement.setAttribute(
+                'data-theme',
+                nextTheme
+              );
+
+              try {
+
+                localStorage.setItem(
+                  'edumbao-theme',
+                  nextTheme
+                );
+
+              } catch (error) {
+
+                // Theme switching still works
+                // if storage is unavailable.
+
+              }
+
+              updateThemeLabel();
+
+            }
+          );
+
+        }
+
+      }
+    );
+
+  </script>
+
+</body>
+
+</html>
